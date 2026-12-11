@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mijn opnames</title>
+<style>
+:root{--bg:#f4f3fa;--card:#fff;--text:#17152b;--muted:#6b6885;--line:#e3e1ef;--accent:#6a4cf5;--accent2:#e0479e;--danger:#c92a4b;--shadow:0 8px 24px rgba(40,25,100,.09);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0d18;--card:#1a1828;--text:#f2f0ff;--muted:#a29ebd;--line:#2e2b44;--accent:#8e75ff;--accent2:#ff6bb8;--danger:#ff7088;--shadow:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:16px/1.5 -apple-system,system-ui,sans-serif;background:radial-gradient(700px 380px at 0 0,rgba(106,76,245,.16),transparent),radial-gradient(600px 340px at 100% 0,rgba(224,71,158,.13),transparent),var(--bg);background-repeat:no-repeat}
+main{max-width:1040px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;gap:12px;align-items:center;margin-right:auto}
+.logo{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+h1{font-size:26px;line-height:1.15;margin:0;letter-spacing:-.02em}
+h2{margin:0 0 12px;font-size:22px;overflow-wrap:anywhere}
+h3{margin:24px 0 10px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 16px;min-height:46px}
+button{cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;font-weight:600;transition:transform .15s,border-color .15s}
+button:hover{border-color:var(--accent)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{border:0;color:#fff;background:linear-gradient(135deg,#6a4cf5,#c93c91);box-shadow:var(--shadow)}
+.danger{color:var(--danger)}
+input,select,textarea{width:100%}
+label{display:block;margin:12px 0 4px;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.bar input[type=search]{flex:1;width:auto;min-width:180px}
+.muted,small{color:var(--muted)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card,.folder{padding:0;text-align:left;border-radius:20px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.card{display:block}
+.card:hover,.folder:hover{transform:translateY(-3px)}
+.folder{justify-content:flex-start;gap:12px;padding:16px;overflow-wrap:anywhere}
+.folder svg{width:34px;height:34px;color:var(--accent);fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+.folder small,.info small{display:block;font-weight:400;font-size:13px}
+.thumb{position:relative;display:block;aspect-ratio:16/10;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 70% 52%),hsl(calc(var(--h) + 55) 72% 40%))}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wave{position:absolute;inset:22% 10%;display:flex;gap:3px;align-items:center}
+.wave i{flex:1;border-radius:4px;background:rgba(255,255,255,.65)}
+.play{position:absolute;left:8px;bottom:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(10,8,25,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.play svg{width:16px;height:16px;fill:currentColor;margin-left:2px}
+.badge{position:absolute;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(10,8,25,.65)}
+.time{right:8px;bottom:8px}
+.live{left:8px;top:8px;background:#0c7a55}
+.info{display:block;padding:12px 14px;overflow-wrap:anywhere}
+.empty{text-align:center;padding:48px 16px;border:2px dashed var(--line);border-radius:24px;color:var(--muted)}
+.empty svg{width:56px;height:56px;color:var(--accent)}
+#status{position:fixed;z-index:9;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;padding:14px 16px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+#status::after{content:"";position:absolute;bottom:0;left:0;height:4px;width:40%;background:linear-gradient(90deg,var(--accent),var(--accent2));animation:slide 1.3s ease-in-out infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+dialog{width:min(760px,94vw);max-height:92vh;border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--text);padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(10,8,25,.65);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+video,audio{width:100%;margin-top:8px}
+video{max-height:55vh;background:#000;border-radius:16px}
+.audiobox .thumb{border-radius:16px;aspect-ratio:16/6}
+[hidden]{display:none!important}
+
+/* strakke stijl + zijbalk */
+:root{--bg:#f7f7f8;--card:#fff;--text:#18181b;--muted:#6b6b76;--line:#e4e4e8;--accent:#5b46e5;--shadow:none}
+@media (prefers-color-scheme:dark){:root{--bg:#101012;--card:#18181b;--text:#f4f4f5;--muted:#9d9da8;--line:#2a2a30;--accent:#8b7cf8;--shadow:none}}
+body{background:var(--bg)}
+button,input,select,textarea{border-radius:8px;min-height:44px;padding:8px 14px;font-weight:500}
+.primary,.logo{background:#5b46e5;box-shadow:none}
+.logo{width:34px;height:34px;border-radius:8px}
+h1{font-size:20px}
+.card,.folder{border-radius:10px}
+.card:hover,.folder:hover{transform:none}
+.thumb,.audiobox .thumb{background:hsl(var(--h) 28% 34%)}
+.audiobox .thumb{border-radius:8px}
+.badge{border-radius:5px}
+dialog,video,.empty,#status{border-radius:12px}
+#status::after{background:var(--accent)}
+.grid{gap:12px}
+h3{font-size:12px;margin:20px 0 8px}
+#app.side{display:grid;grid-template-columns:250px minmax(0,1fr)}
+aside{position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:max(16px,env(safe-area-inset-top)) 12px 16px;background:var(--card);border-right:1px solid var(--line)}
+aside .brand{margin:0 4px 16px}
+aside>*{flex:none}
+aside h3{margin:18px 10px 6px}
+.nav{justify-content:flex-start;border:0;background:none;text-align:left;width:100%;min-height:40px;padding:6px 10px;gap:10px;overflow-wrap:anywhere}
+.nav svg{width:18px;height:18px;color:var(--muted)}
+.nav small{margin-left:auto}
+.nav:hover{background:var(--bg)}
+.nav[aria-current=page]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
+.nav[aria-current=page] svg{color:var(--accent)}
+.spacer{flex:1 0 16px}
+main{width:100%;padding-top:max(16px,env(safe-area-inset-top))}
+header{min-height:44px}
+header h1{margin-right:auto;overflow-wrap:anywhere}
+header input[type=search]{width:min(280px,100%)}
+#menu,#shade{display:none}
+@media (max-width:759px){
+  #app.side{display:block}
+  aside{position:fixed;z-index:8;left:0;width:270px;transform:translateX(-100%);visibility:hidden;transition:transform .2s,visibility .2s}
+  #app.open aside{transform:none;visibility:visible}
+  #app.side #menu{display:inline-flex;padding:8px 11px}
+  #app.open #shade{display:block;position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.45)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side" aria-label="Menu" hidden></aside>
+<div id="shade"></div>
+<main>
+  <header id="head"></header>
+  <section id="view"></section>
+  <div id="status" role="status" hidden></div>
+</main>
+</div>
+<dialog id="dlg"></dialog>
+
+<script>
+"use strict";
+const CHUNK = 20 * 1024 * 1024;       // grote bestanden worden in stukken van 20 MB opgeslagen
+const MAX_SIZE = 300 * 1024 * 1024;   // maximum per bestand
+const KEY = "opnames-instellingen";
+
+let cfg = null, lib = null, pub = null, sc = { series: [], scripts: [] }, folder = null, filter = null, query = "", busy = false, blobUrl = null, openSeq = 0;
+
+const $ = id => document.getElementById(id);
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter(Boolean));
+  return n;
+}
+const btn = (text, onclick, cls = "") => el("button", { type: "button", textContent: text, onclick, className: cls });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const mb = b => (b / 1048576).toFixed(1).replace(".", ",") + " MB";
+const day = d => new Date(d).toLocaleDateString("nl-NL");
+const isAudio = t => t.startsWith("audio/");
+function status(text) { $("status").textContent = text || ""; $("status").hidden = !text; }
+
+const ICONS = {
+  layers: '<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/>',
+  audio: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+  out: '<path d="M9 4H5v16h4M15 8l4 4-4 4M19 12H9"/>',
+  logo: '<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
+  folder: '<path d="M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
+};
+function icon(name) {
+  const s = el("span", { ariaHidden: "true" });
+  s.innerHTML = `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+  return s.firstChild;
+}
+const iconBtn = (name, text, onclick, cls) => { const b = btn(text, onclick, cls); b.prepend(icon(name)); return b; };
+const brand = (title, sub) => el("div", { className: "brand" },
+  el("span", { className: "logo" }, icon("logo")),
+  el("div", {}, el("h1", { textContent: title }), el("small", { textContent: sub })));
+const count = n => n === 1 ? "1 opname" : n + " opnames";
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+// Voorbeeldbeeld: eigen videoframe, of een kleurvlak met golfvorm.
+function art(item) {
+  let seed = 0;
+  for (const c of item.id) seed = (seed * 31 + c.charCodeAt(0)) % 100003;
+  const box = el("span", { className: "thumb" });
+  box.style.setProperty("--h", 220 + seed % 140);
+  if (item.thumb) box.append(el("img", { src: item.thumb, alt: "" }));
+  else if (isAudio(item.type)) {
+    const wave = el("span", { className: "wave" });
+    for (let n = 0; n < 32; n++) {
+      const bar = el("i");
+      bar.style.height = 15 + ((seed * (n + 3) * 37) % 86) + "%";
+      wave.append(bar);
+    }
+    box.append(wave);
+  }
+  return box;
+}
+
+function card(item, title, sub, onclick, live) {
+  const picture = art(item);
+  picture.append(el("span", { className: "play" }, icon("play")));
+  if (item.duration) picture.append(el("span", { className: "badge time", textContent: clock(item.duration) }));
+  if (live) picture.append(el("span", { className: "badge live", textContent: "Gepubliceerd" }));
+  return el("button", { className: "card", type: "button", onclick }, picture,
+    el("span", { className: "info" }, el("strong", { textContent: title }), el("small", { textContent: sub })));
+}
+const empty = (text) => el("div", { className: "empty" }, icon("logo"), el("p", { textContent: text }));
+
+// Leest lengte en een beeld uit het bestand; lukt dat niet, dan gaat de upload gewoon door.
+function preview(file, type) {
+  return new Promise(done => {
+    const url = URL.createObjectURL(file), out = {};
+    const m = document.createElement(isAudio(type) ? "audio" : "video");
+    const finish = () => { clearTimeout(timer); m.removeAttribute("src"); m.load(); URL.revokeObjectURL(url); done(out); };
+    const timer = setTimeout(finish, 6000);
+    m.muted = true; m.preload = "auto"; m.setAttribute("playsinline", "");
+    m.onerror = finish;
+    m.onloadedmetadata = () => {
+      if (isFinite(m.duration)) out.duration = Math.round(m.duration);
+      if (isAudio(type)) return finish();
+      m.currentTime = Math.min(1, (m.duration || 0) / 2) || 0.1;
+    };
+    m.onseeked = () => {
+      try {
+        const c = el("canvas", { width: 420 });
+        c.height = Math.round(420 * m.videoHeight / m.videoWidth);
+        c.getContext("2d").drawImage(m, 0, 0, c.width, c.height);
+        out.thumb = c.toDataURL("image/jpeg", 0.65);
+      } catch {}
+      finish();
+    };
+    m.src = url;
+  });
+}
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }
+
+/* ---------- GitHub API ---------- */
+async function api(path, { method = "GET", body, raw } = {}) {
+  const res = await fetch("https://api.github.com" + path, {
+    method, cache: "no-store",
+    headers: {
+      Authorization: "Bearer " + cfg.token,
+      Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json"
+    },
+    body: body && JSON.stringify(body)
+  });
+  if (!res.ok) {
+    let msg = res.statusText;
+    try { msg = (await res.json()).message; } catch {}
+    const err = new Error(`GitHub ${res.status}: ${msg}`);
+    err.status = res.status;
+    throw err;
+  }
+  return raw ? res.arrayBuffer() : res.json();
+}
+
+async function readIndex(repo, file, ref, empty) {
+  try {
+    const buf = await api(`/repos/${repo.full}/contents/${file}?ref=${ref}`, { raw: true });
+    return JSON.parse(new TextDecoder().decode(buf));
+  } catch (e) {
+    if (e.status === 404) return structuredClone(empty);
+    throw e;
+  }
+}
+
+const LIB = { file: "library.json", empty: { folders: [], items: [] } };
+const PUB = { file: "published/index.json", empty: { items: [] } };
+
+// Eén wijziging = één commit. Bij een botsing opnieuw proberen met de nieuwste versie.
+async function commit(repo, kind, message, mutate) {
+  const base = `/repos/${repo.full}/git`;
+  for (let attempt = 0; ; attempt++) {
+    const head = (await api(`${base}/ref/heads/${repo.branch}`)).object.sha;
+    const parent = await api(`${base}/commits/${head}`);
+    const index = await readIndex(repo, kind.file, head, kind.empty);
+    const changes = (await mutate(index)) || [];
+    const tree = await api(`${base}/trees`, { method: "POST", body: {
+      base_tree: parent.tree.sha,
+      tree: [...changes, { path: kind.file, mode: "100644", type: "blob", content: JSON.stringify(index, null, 1) }]
+    }});
+    const next = await api(`${base}/commits`, { method: "POST", body: { message, tree: tree.sha, parents: [head] } });
+    try {
+      await api(`${base}/refs/heads/${repo.branch}`, { method: "PATCH", body: { sha: next.sha } });
+      return index;
+    } catch (e) {
+      if (e.status !== 422 || attempt >= 3) throw e;
+    }
+  }
+}
+
+const toBase64 = blob => new Promise((ok, fail) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.slice(r.result.indexOf(",") + 1));
+  r.onerror = () => fail(r.error);
+  r.readAsDataURL(blob);
+});
+async function putBlob(repo, blob) {
+  return (await api(`/repos/${repo.full}/git/blobs`, { method: "POST", body: { content: await toBase64(blob), encoding: "base64" } })).sha;
+}
+const entry = (path, sha) => ({ path, mode: "100644", type: "blob", sha });
+
+async function run(label, task) {
+  if (busy) { alert("Even wachten, er is nog een actie bezig."); return; }
+  busy = true; status(label);
+  let lock;
+  try { lock = await navigator.wakeLock?.request("screen"); } catch {}
+  try { await task(); status(""); }
+  catch (e) { status(""); alert("Dat is niet gelukt.\n\n" + e.message); }
+  finally { busy = false; lock?.release(); }
+}
+window.addEventListener("beforeunload", e => { if (busy) e.preventDefault(); });
+
+/* ---------- Inloggen ---------- */
+async function connect(input) {
+  cfg = input;
+  const repos = {};
+  for (const [k, full] of [["lib", input.libName], ["site", input.siteName]]) {
+    const r = await api(`/repos/${full}`);
+    if (!r.permissions?.push) throw new Error(`Je token mag niet schrijven in ${full}.`);
+    if (k === "lib" && !r.private) throw new Error(`${full} is openbaar. Maak de opslag-repository privé.`);
+    try { await api(`/repos/${full}/git/ref/heads/${r.default_branch}`); }
+    catch { throw new Error(`${full} is leeg of de token mist 'Contents'-toegang. Voeg eerst een README toe.`); }
+    repos[k] = { full, branch: r.default_branch };
+  }
+  cfg.lib = repos.lib; cfg.site = repos.site;
+}
+
+async function refresh() {
+  [lib, pub, sc] = await Promise.all([
+    readIndex(cfg.lib, LIB.file, cfg.lib.branch, LIB.empty),
+    readIndex(cfg.site, PUB.file, cfg.site.branch, PUB.empty),
+    // Scripts uit de scripts-app (alleen lezen); ontbreekt het bestand, dan werkt alles gewoon zonder.
+    readIndex(cfg.lib, "scripts-data.json", cfg.lib.branch, { series: [], scripts: [] }).catch(() => ({ series: [], scripts: [] }))
+  ]);
+  sc.series = Array.isArray(sc.series) ? sc.series : [];
+  sc.scripts = Array.isArray(sc.scripts) ? sc.scripts : [];
+}
+
+function showLogin() {
+  const owner = location.hostname.endsWith(".github.io") ? location.hostname.split(".")[0] : "";
+  const repo = location.pathname.split("/")[1] || (owner ? owner + ".github.io" : "");
+  const site = el("input", { value: owner ? `${owner}/${repo}` : "", placeholder: "gebruikersnaam/opnames", autocapitalize: "off" });
+  const store = el("input", { value: owner ? `${owner}/opnames-opslag` : "", placeholder: "gebruikersnaam/opnames-opslag", autocapitalize: "off" });
+  const token = el("input", { type: "password", placeholder: "github_pat_…" });
+  const form = el("form", {},
+    el("label", { textContent: "Website-repository (openbaar)" }), site,
+    el("label", { textContent: "Opslag-repository (privé)" }), store,
+    el("label", { textContent: "GitHub-token" }), token,
+    el("p", { className: "muted", textContent: "De token blijft in deze browser bewaard. Log alleen in op je eigen apparaat." }),
+    el("div", { className: "bar" },
+      el("button", { className: "primary", textContent: "Inloggen" }),
+      btn("Annuleren", () => $("dlg").close())));
+  form.onsubmit = e => {
+    e.preventDefault();
+    run("Verbinden…", async () => {
+      const input = { siteName: site.value.trim(), libName: store.value.trim(), token: token.value.trim() };
+      try { await connect(input); await refresh(); }
+      catch (err) { cfg = null; throw err; }
+      try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {}
+      $("dlg").close(); render();
+    });
+  };
+  openDialog(el("h2", { textContent: "Inloggen" }), form);
+}
+
+function logout() {
+  if (!confirm("Uitloggen en de token van dit apparaat wissen?")) return;
+  try { localStorage.removeItem(KEY); } catch {}
+  cfg = lib = null; folder = filter = null; query = "";
+  startPublic();
+}
+
+/* ---------- Weergave ---------- */
+function openDialog(...nodes) {
+  $("dlg").querySelectorAll("audio,video").forEach(m => m.pause());
+  $("dlg").replaceChildren(...nodes);
+  if (!$("dlg").open) $("dlg").showModal();
+}
+$("dlg").addEventListener("close", () => {
+  if ($("dlg").open) return;
+  openSeq++;
+  $("dlg").querySelectorAll("audio,video").forEach(m => m.pause());
+  $("dlg").replaceChildren();
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+});
+
+const FILTERS = { video: "Video's", audio: "Audio", pub: "Gepubliceerd" };
+const scriptOf = i => i.scriptId && sc.scripts.find(x => x.id === i.scriptId);
+const scriptName = x => (x.title || "").trim() || "Video " + x.episode;
+const scriptTag = i => { const x = scriptOf(i), r = x && sc.series.find(s => s.id === x.seriesId); return x ? `${r ? r.name + " · " : ""}#${x.episode || "?"}` : ""; };
+const filterTitle = f => f.startsWith("s:") ? (sc.series.find(s => s.id === f.slice(2)) || { name: "Serie" }).name : FILTERS[f];
+const matches = (i, f, published) => f.startsWith("s:") ? scriptOf(i)?.seriesId === f.slice(2) : f === "pub" ? published.has(i.id) : f === "audio" ? isAudio(i.type) : !isAudio(i.type);
+const closeMenu = () => $("app").classList.remove("open");
+$("shade").onclick = closeMenu;
+
+function navBtn(name, text, current, onclick, n) {
+  const b = iconBtn(name, text, () => { closeMenu(); onclick(); }, "nav");
+  if (current) b.setAttribute("aria-current", "page");
+  if (n !== undefined) b.append(el("small", { textContent: n }));
+  return b;
+}
+
+function renderSide(picker) {
+  const published = new Set(pub.items.map(i => i.id));
+  const tree = (parent, depth) => lib.folders.filter(f => f.parent === parent)
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap(f => {
+      const b = navBtn("folder", f.name, !filter && folder === f.id, () => go(f.id), lib.items.filter(i => i.folder === f.id).length);
+      b.style.paddingLeft = 10 + Math.min(depth, 4) * 16 + "px";
+      return [b, ...tree(f.id, depth + 1)];
+    });
+  const total = lib.items.reduce((n, i) => n + i.size, 0);
+  $("side").replaceChildren(
+    brand("Mijn opnames", `${count(lib.items.length)} · ${mb(total)}`),
+    iconBtn("upload", "Uploaden", () => { closeMenu(); picker.click(); }, "primary"),
+    el("h3", { textContent: "Bibliotheek" }),
+    navBtn("grid", "Alles", !filter && !folder, () => go(null)),
+    ...Object.entries(FILTERS).map(([key, text]) => navBtn(key === "pub" ? "globe" : key, text, filter === key,
+      () => show(key), lib.items.filter(i => matches(i, key, published)).length)),
+    ...(sc.series.length ? [el("h3", { textContent: "Series" }), ...sc.series.slice().sort((a, b) => a.name.localeCompare(b.name)).map(r =>
+      navBtn("layers", r.name, filter === "s:" + r.id, () => show("s:" + r.id), lib.items.filter(i => scriptOf(i)?.seriesId === r.id).length))] : []),
+    el("h3", { textContent: "Mappen" }),
+    ...tree(null, 0),
+    navBtn("folder", "+ Nieuwe map", false, newFolder),
+    el("h3", { textContent: "Gereedschap" }),
+    navBtn("layers", "Combineren", false, combineForm),
+    el("div", { className: "spacer" }),
+    navBtn("globe", "Publieke pagina", false, () => window.open("?publiek", "_blank")),
+    navBtn("out", "Uitloggen", false, logout));
+}
+
+function render() {
+  if (!cfg) return renderPublic();
+  $("app").className = "side" + ($("app").classList.contains("open") ? " open" : "");
+  $("side").hidden = false;
+
+  const picker = el("input", { type: "file", multiple: true, hidden: true, accept: "video/*,audio/*,.m4a,.mp3,.wav,.aac,.mp4,.mov" });
+  picker.onchange = () => upload([...picker.files]);
+  const search = el("input", { type: "search", placeholder: "Zoeken", ariaLabel: "Zoeken in alle mappen", value: query });
+  search.oninput = () => { query = search.value; renderList(); };
+  const menu = iconBtn("menu", "", () => $("app").classList.add("open"));
+  menu.id = "menu"; menu.ariaLabel = "Menu openen";
+
+  const current = lib.folders.find(x => x.id === folder);
+  $("head").replaceChildren(menu, el("h1", { textContent: filter ? filterTitle(filter) : current?.name || "Alles" }), search, picker);
+  renderSide(picker);
+
+  $("view").replaceChildren(
+    current && !filter ? el("div", { className: "bar" },
+      current.parent && btn("‹ Terug", () => go(current.parent)),
+      btn("Map hernoemen", renameFolder), btn("Map verwijderen", removeFolder, "danger")) : "",
+    el("div", { id: "list" }));
+  renderList();
+}
+
+function renderList() {
+  const q = query.trim().toLowerCase();
+  const published = new Set(pub.items.map(i => i.id));
+  const folders = q || filter ? [] : lib.folders.filter(f => f.parent === folder).sort((a, b) => a.name.localeCompare(b.name));
+  const items = lib.items.filter(i => q ? i.name.toLowerCase().includes(q) : filter ? matches(i, filter, published) : i.folder === folder)
+    .sort((a, b) => b.added.localeCompare(a.added));
+  const out = [];
+  if (folders.length) out.push(el("h3", { textContent: "Mappen" }), el("div", { className: "grid" }, ...folders.map(f => {
+    const n = lib.items.filter(i => i.folder === f.id).length;
+    return el("button", { className: "folder", type: "button", onclick: () => go(f.id) }, icon("folder"),
+      el("span", {}, f.name, el("small", { textContent: count(n) })));
+  })));
+  if (items.length) out.push(el("h3", { textContent: "Opnames" }), el("div", { className: "grid" },
+    ...items.map(i => card(i, i.name, `${scriptTag(i) ? scriptTag(i) + " · " : ""}${mb(i.size)} · ${day(i.added)}`, () => openItem(i), published.has(i.id)))));
+  if (!out.length) out.push(empty(q ? "Niets gevonden." : filter ? "Hier staat nog niets." : "Nog leeg. Tik op Uploaden om te beginnen."));
+  $("list").replaceChildren(...out);
+}
+function go(id) { folder = id; filter = null; query = ""; render(); }
+function show(key) { filter = key; folder = null; query = ""; render(); }
+
+/* ---------- Mappen ---------- */
+async function changeLib(message, mutate) {
+  lib = await commit(cfg.lib, LIB, message, mutate);
+  render();
+}
+function newFolder() {
+  const name = prompt("Naam van de nieuwe map")?.trim();
+  const parent = filter ? null : folder, id = uid();
+  if (name) run("Map maken…", () => changeLib("Map gemaakt", x => { x.folders.push({ id, name, parent }); }));
+}
+function renameFolder() {
+  const id = folder;
+  const name = prompt("Nieuwe naam", lib.folders.find(f => f.id === id).name)?.trim();
+  if (name) run("Hernoemen…", () => changeLib("Map hernoemd", x => { x.folders.find(f => f.id === id).name = name; }));
+}
+function removeFolder() {
+  const id = folder, parent = lib.folders.find(f => f.id === id).parent;
+  if (!confirm("Map verwijderen? De inhoud gaat een niveau omhoog, er gaat niets verloren.")) return;
+  run("Map verwijderen…", async () => {
+    await changeLib("Map verwijderd", x => {
+      x.folders = x.folders.filter(f => f.id !== id);
+      x.folders.forEach(f => { if (f.parent === id) f.parent = parent; });
+      x.items.forEach(i => { if (i.folder === id) i.folder = parent; });
+    });
+    go(parent);
+  });
+}
+
+/* ---------- Uploaden ---------- */
+const TYPES = { mp4: "video/mp4", mov: "video/quicktime", m4a: "audio/mp4", mp3: "audio/mpeg", wav: "audio/wav", aac: "audio/aac", webm: "video/webm" };
+
+function upload(files) {
+  if (!files.length) return;
+  const target = filter ? null : folder;
+  run("Uploaden…", () => storeFiles(files, target));
+}
+
+async function storeFiles(files, target) {
+  {
+    const skipped = [];
+    for (const file of files) {
+      const ext = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const type = file.type || TYPES[ext] || "";
+      if (!/^(audio|video)\//.test(type)) { skipped.push(`${file.name}: geen audio of video`); continue; }
+      if (file.size > MAX_SIZE) { skipped.push(`${file.name}: groter dan ${mb(MAX_SIZE)}`); continue; }
+      const id = uid(), count = Math.max(1, Math.ceil(file.size / CHUNK)), parts = [];
+      for (let n = 0; n < count; n++) {
+        status(`Uploaden: ${file.name} (deel ${n + 1} van ${count}). Houd deze pagina open.`);
+        const sha = await putBlob(cfg.lib, file.slice(n * CHUNK, (n + 1) * CHUNK));
+        const name = count === 1 ? `media.${ext || "bin"}` : `part-${n}.bin`;
+        parts.push({ path: `files/${id}/${name}`, sha });
+      }
+      const extra = await preview(file, type);
+      const item = { ...extra, id, name: file.name.replace(/\.[^.]+$/, ""), folder: target, type, ext, size: file.size, added: new Date().toISOString(), parts };
+      await changeLib("Bestand toegevoegd", x => { x.items.push(item); return parts.map(p => entry(p.path, p.sha)); });
+    }
+    if (skipped.length) alert("Overgeslagen:\n" + skipped.join("\n"));
+  }
+}
+
+/* ---------- Combineren: opname + audio samenvoegen ---------- */
+async function itemBlob(item) {
+  const buffers = [];
+  for (const p of item.parts) buffers.push(await api(`/repos/${cfg.lib.full}/git/blobs/${p.sha}`, { raw: true }));
+  return new Blob(buffers, { type: playType(item.type) });
+}
+
+async function prepareCombine(vItem, aItem) {
+  const [vb, ab] = await Promise.all([itemBlob(vItem), itemBlob(aItem)]);
+  const urls = [URL.createObjectURL(vb), URL.createObjectURL(ab)];
+  const v = el("video", { preload: "auto", src: urls[0] }), a = el("audio", { preload: "auto", src: urls[1] });
+  v.setAttribute("playsinline", "");
+  await Promise.all([v, a].map(m => new Promise((ok, fail) => {
+    m.onloadedmetadata = ok;
+    m.onerror = () => fail(new Error("Dit bestand kan niet gelezen worden."));
+    setTimeout(() => fail(new Error("Laden duurde te lang.")), 30000);
+  })));
+  if (!v.videoWidth) throw new Error("De video kan niet gelezen worden.");
+  return { v, a, urls };
+}
+
+// Moet direct vanuit een tik worden aangeroepen: Safari staat afspelen anders niet toe.
+function startCombine({ v, a, urls }, keepOriginal) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx || !window.MediaRecorder) throw new Error("Deze browser kan geen video opnemen.");
+  const ctx = new Ctx(); ctx.resume();
+  const dest = ctx.createMediaStreamDestination();
+  ctx.createMediaElementSource(a).connect(dest);
+  if (keepOriginal) ctx.createMediaElementSource(v).connect(dest); else v.muted = true;
+
+  const scale = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+  const canvas = el("canvas", { width: Math.round(v.videoWidth * scale / 2) * 2, height: Math.round(v.videoHeight * scale / 2) * 2 });
+  const g = canvas.getContext("2d");
+  const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+    .find(t => MediaRecorder.isTypeSupported(t));
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 6e6 } : {});
+  const chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+
+  let over = false;
+  const finished = new Promise((ok, fail) => {
+    const end = () => {
+      over = true; a.pause(); v.pause(); ctx.close();
+      urls.forEach(u => URL.revokeObjectURL(u));
+    };
+    rec.onstop = () => ok(new Blob(chunks, { type: rec.mimeType || mime || "video/mp4" }));
+    rec.onerror = e => { end(); fail(e.error || new Error("Opnemen mislukt.")); };
+    v.onerror = () => { end(); fail(new Error("Afspelen mislukt.")); };
+    v.onended = () => { g.drawImage(v, 0, 0, canvas.width, canvas.height); setTimeout(() => { end(); rec.stop(); }, 400); };
+  });
+  const draw = () => {
+    if (over) return;
+    g.drawImage(v, 0, 0, canvas.width, canvas.height);
+    const left = isFinite(v.duration) ? ` van ${Math.round(v.duration)}` : "";
+    status(`Combineren: ${Math.round(v.currentTime)}${left} seconden. Houd deze pagina open en op het scherm.`);
+    requestAnimationFrame(draw);
+  };
+  v.currentTime = 0; a.currentTime = 0;
+  rec.start(1000);
+  Promise.all([v.play(), a.play()]).catch(() => { over = true; rec.state !== "inactive" && rec.stop(); });
+  draw();
+  return finished;
+}
+
+function combineForm() {
+  const vids = lib.items.filter(i => !isAudio(i.type)), auds = lib.items.filter(i => isAudio(i.type));
+  if (!vids.length || !auds.length) return alert("Je hebt minstens één video en één audiobestand in je bibliotheek nodig. Upload die eerst.");
+  const pick = list => el("select", {}, ...list.map(i => el("option", { value: i.id, textContent: i.name })));
+  const vSel = pick(vids), aSel = pick(auds);
+  const mode = el("select", {}, el("option", { value: "replace", textContent: "Vervangen door de audio" }),
+    el("option", { value: "mix", textContent: "Mengen met de audio" }));
+  const name = el("input", { value: "Gecombineerd" });
+  const where = el("select", {}, el("option", { value: "", textContent: "Alles (hoofdmap)" }),
+    ...lib.folders.map(f => el("option", { value: f.id, textContent: folderPath(f) })));
+  where.value = filter ? "" : folder || "";
+  const note = el("p", { className: "muted", textContent: "De video wordt opnieuw afgespeeld en opgenomen, dus het duurt even lang als de video. Houd de pagina open. Is de audio langer dan de video, dan wordt hij afgekapt." });
+  const go = el("button", { className: "primary", type: "button", textContent: "Voorbereiden" });
+  const fields = [vSel, aSel, mode, name, where];
+  let prep = null;
+
+  go.onclick = async () => {
+    if (!prep) {
+      go.disabled = true; go.textContent = "Bestanden laden…"; fields.forEach(f => f.disabled = true);
+      try { prep = await prepareCombine(vids.find(i => i.id === vSel.value), auds.find(i => i.id === aSel.value)); }
+      catch (e) { alert("Dat is niet gelukt.\n\n" + e.message); fields.forEach(f => f.disabled = false); go.textContent = "Voorbereiden"; go.disabled = false; return; }
+      go.disabled = false; go.textContent = "▶ Start combineren";
+      return;
+    }
+    if (busy) return;
+    const target = where.value || null, title = name.value.trim() || "Gecombineerd";
+    let job;
+    try { job = startCombine(prep, mode.value === "mix"); } catch (e) { alert(e.message); return; }
+    $("dlg").close();
+    run("Combineren…", async () => {
+      const blob = await job;
+      const type = blob.type.split(";")[0], ext = type.includes("mp4") ? "mp4" : "webm";
+      await storeFiles([new File([blob], `${title}.${ext}`, { type })], target);
+    });
+  };
+
+  openDialog(el("h2", { textContent: "Opname en audio combineren" }),
+    el("label", { textContent: "Opname" }), vSel, el("label", { textContent: "Audio" }), aSel,
+    el("label", { textContent: "Origineel geluid van de opname" }), mode,
+    el("label", { textContent: "Naam van het resultaat" }), name,
+    el("label", { textContent: "Opslaan in map" }), where, note,
+    el("div", { className: "bar" }, go, btn("Annuleren", () => $("dlg").close())));
+}
+
+/* ---------- Afspelen ---------- */
+const playType = t => t === "video/quicktime" ? "video/mp4" : t;
+
+async function fill(slot, type, getUrl) {
+  const seq = openSeq;
+  try {
+    const url = await getUrl(() => seq === openSeq);
+    if (seq !== openSeq) return;
+    if (url.startsWith("blob:")) blobUrl = url;
+    const player = el(isAudio(type) ? "audio" : "video", { controls: true, src: url, preload: "metadata" });
+    player.setAttribute("playsinline", "");
+    slot.replaceChildren(player);
+    if (isAudio(type)) { slot.className = "audiobox"; slot.prepend(art({ id: url, type })); }
+  } catch (e) {
+    if (seq === openSeq) slot.textContent = "Laden mislukt: " + e.message;
+  }
+}
+
+async function joinParts(type, loaders, stillOpen) {
+  const buffers = [];
+  for (const loadPart of loaders) {
+    if (!stillOpen()) return "";
+    buffers.push(await loadPart());
+  }
+  return stillOpen() ? URL.createObjectURL(new Blob(buffers, { type: playType(type) })) : "";
+}
+
+function openItem(item) {
+  openSeq++;
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  const slot = el("div", { className: "muted", textContent: "Laden… (grote bestanden duren even)" });
+
+  const move = el("select", {}, el("option", { value: "", textContent: "Alles (hoofdmap)" }),
+    ...lib.folders.map(f => el("option", { value: f.id, textContent: folderPath(f) })));
+  move.value = item.folder || "";
+  move.onchange = () => {
+    const to = move.value || null;
+    run("Verplaatsen…", () => changeLib("Bestand verplaatst", x => { x.items.find(i => i.id === item.id).folder = to; }));
+  };
+  const published = pub.items.find(i => i.id === item.id);
+
+  const link = el("select", {}, el("option", { value: "", textContent: "Geen script" }),
+    ...sc.series.map(r => el("optgroup", { label: r.name },
+      ...sc.scripts.filter(x => x.seriesId === r.id).sort((a, b) => a.episode - b.episode)
+        .map(x => el("option", { value: x.id, textContent: `Aflevering ${x.episode || "?"} · ${scriptName(x)}` })))));
+  link.value = item.scriptId || "";
+  link.onchange = () => {
+    const to = link.value;
+    run("Koppelen…", () => changeLib("Opname gekoppeld", x => { const it = x.items.find(i => i.id === item.id); if (to) it.scriptId = to; else delete it.scriptId; }));
+  };
+  const marks = (item.marks || []).map(m => btn(`${clock(m.at)}${m.snip ? " · " + m.snip : ""}`, () => {
+    const player = $("dlg").querySelector("video,audio");
+    if (player) { player.currentTime = m.at; player.play().catch(() => {}); }
+  }));
+
+  openDialog(el("h2", { textContent: item.name }), slot,
+    el("label", { textContent: "Map" }), move,
+    sc.scripts.length ? el("label", { textContent: "Bij script" }) : "", sc.scripts.length ? link : "",
+    marks.length ? el("h3", { textContent: "Markeringen" }) : "", marks.length ? el("div", { className: "bar" }, ...marks) : "",
+    el("div", { className: "bar" },
+      published ? btn("Niet meer publiceren", () => unpublish(item.id)) : iconBtn("globe", "Publiceren", () => publishForm(item), "primary"),
+      published && btn("Kopieer link", () => copyLink(item.id)),
+      btn("Hernoemen", () => renameItem(item)),
+      btn("Verwijderen", () => removeItem(item), "danger"),
+      btn("Sluiten", () => $("dlg").close())));
+
+  fill(slot, item.type, stillOpen => joinParts(item.type,
+    item.parts.map(p => () => api(`/repos/${cfg.lib.full}/git/blobs/${p.sha}`, { raw: true })), stillOpen));
+}
+function folderPath(f) {
+  const p = lib.folders.find(x => x.id === f.parent);
+  return p ? folderPath(p) + " / " + f.name : f.name;
+}
+
+function renameItem(item) {
+  const name = prompt("Nieuwe naam", item.name)?.trim();
+  if (name) run("Hernoemen…", async () => {
+    await changeLib("Bestand hernoemd", x => { x.items.find(i => i.id === item.id).name = name; });
+    $("dlg").close();
+  });
+}
+
+function removeItem(item) {
+  if (!confirm(`"${item.name}" verwijderen?`)) return;
+  run("Verwijderen…", async () => {
+    if (pub.items.some(i => i.id === item.id)) await removePublished(item.id);
+    await changeLib("Bestand verwijderd", x => {
+      const found = x.items.find(i => i.id === item.id);
+      x.items = x.items.filter(i => i !== found);
+      return found?.parts.map(p => entry(p.path, null));
+    });
+    $("dlg").close();
+  });
+}
+
+/* ---------- Publisher ---------- */
+function publishForm(item) {
+  const title = el("input", { value: item.name, required: true });
+  const text = el("textarea", { rows: 3 });
+  const form = el("form", {},
+    el("label", { textContent: "Titel" }), title,
+    el("label", { textContent: "Beschrijving (mag leeg)" }), text,
+    el("p", { className: "muted", textContent: "Iedereen met de link kan dit bekijken. Controleer of er niets privés in de opname staat (meldingen, wachtwoorden, namen)." }),
+    el("div", { className: "bar" },
+      el("button", { className: "primary", textContent: "Nu publiceren" }),
+      btn("Annuleren", () => $("dlg").close())));
+  form.onsubmit = e => { e.preventDefault(); publish(item, title.value.trim() || item.name, text.value.trim()); };
+  openDialog(el("h2", { textContent: "Publiceren" }), form);
+}
+
+function publish(item, title, description) {
+  run("Publiceren…", async () => {
+    const files = [], changes = [];
+    for (let n = 0; n < item.parts.length; n++) {
+      status(`Publiceren: deel ${n + 1} van ${item.parts.length}. Houd deze pagina open.`);
+      const buf = await api(`/repos/${cfg.lib.full}/git/blobs/${item.parts[n].sha}`, { raw: true });
+      const sha = await putBlob(cfg.site, new Blob([buf]));
+      const path = `published/${item.id}/${item.parts[n].path.split("/").pop()}`;
+      files.push(path); changes.push(entry(path, sha));
+    }
+    const record = { thumb: item.thumb, duration: item.duration, id: item.id, title, description, type: item.type, size: item.size, date: new Date().toISOString(), files };
+    const nojekyll = { path: ".nojekyll", mode: "100644", type: "blob", content: "" };
+    pub = await commit(cfg.site, PUB, "Gepubliceerd", x => {
+      x.items = [record, ...x.items.filter(i => i.id !== item.id)];
+      return [...changes, nojekyll];
+    });
+    render();
+    openDialog(el("h2", { textContent: "Gepubliceerd 🎉" }),
+      el("p", { textContent: "Het duurt meestal een paar minuten voordat de link werkt." }),
+      el("div", { className: "bar" }, btn("Kopieer link", () => copyLink(item.id), "primary"), btn("Sluiten", () => $("dlg").close())));
+  });
+}
+
+async function removePublished(id) {
+  pub = await commit(cfg.site, PUB, "Publicatie verwijderd", x => {
+    const found = x.items.find(i => i.id === id);
+    x.items = x.items.filter(i => i !== found);
+    return found?.files.map(f => entry(f, null));
+  });
+}
+function unpublish(id) {
+  if (!confirm("Van de publieke pagina halen?")) return;
+  run("Publicatie verwijderen…", async () => { await removePublished(id); $("dlg").close(); render(); });
+}
+
+function copyLink(id) {
+  const url = `${location.origin}${location.pathname}?item=${id}`;
+  const fallback = () => prompt("Kopieer deze link", url);
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => alert("Link gekopieerd."), fallback);
+  else fallback();
+}
+
+/* ---------- Publieke pagina ---------- */
+function renderPublic() {
+  $("app").className = "";
+  $("side").hidden = true;
+  const own = !new URLSearchParams(location.search).toString();
+  $("head").replaceChildren(brand("Opnames", `${pub.items.length} gepubliceerd`), own ? btn("Inloggen", showLogin) : "");
+  $("view").replaceChildren(pub.items.length
+    ? el("div", { className: "grid" }, ...pub.items.map(i => card(i, i.title, day(i.date), () => openPublic(i))))
+    : empty("Nog niets gepubliceerd."));
+}
+
+function openPublic(i) {
+  openSeq++;
+  const slot = el("div", { className: "muted", textContent: "Laden…" });
+  openDialog(el("h2", { textContent: i.title }), slot, el("p", { textContent: i.description }),
+    el("div", { className: "bar" }, btn("Sluiten", () => $("dlg").close())));
+  fill(slot, i.type, async stillOpen => i.files.length === 1 ? i.files[0] : joinParts(i.type,
+    i.files.map(f => async () => {
+      const r = await fetch(f);
+      if (!r.ok) throw new Error("bestand nog niet beschikbaar");
+      return r.arrayBuffer();
+    }), stillOpen));
+}
+
+async function startPublic() {
+  try {
+    const r = await fetch(PUB.file, { cache: "no-store" });
+    pub = r.ok ? await r.json() : structuredClone(PUB.empty);
+  } catch { pub = structuredClone(PUB.empty); }
+  renderPublic();
+  const wanted = pub.items.find(i => i.id === new URLSearchParams(location.search).get("item"));
+  if (wanted) openPublic(wanted);
+}
+
+/* ---------- Start ---------- */
+(async () => {
+  const params = new URLSearchParams(location.search);
+  cfg = params.has("publiek") || params.has("item") ? null : load();
+  if (!cfg) return startPublic();
+  status("Laden…");
+  try { await refresh(); status(""); render(); }
+  catch (e) {
+    cfg = null; status(""); await startPublic();
+    alert("Inloggen mislukt, probeer opnieuw.\n\n" + e.message);
+  }
+})();
+</script>
+</body>
+</html>
